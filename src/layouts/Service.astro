@@ -1,0 +1,84 @@
+---
+import { serviceMetadata, type Service } from "../lib/service";
+
+interface Props {
+	service: Service;
+	image: ImageMetadata;
+	imageAlt: string;
+	email: string;
+}
+
+const { service, image, imageAlt, email } = Astro.props;
+if (!Astro.site) throw new Error("Set site in astro.config.mjs for canonical URLs");
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = new URL(image.src, Astro.site);
+const { heading, title, jsonLd } = serviceMetadata(service, canonical, imageUrl);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={service.description} />
+		<link rel="canonical" href={canonical} />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={service.description} />
+		<meta property="og:url" content={canonical.href} />
+		<meta property="og:image" content={imageUrl.href} />
+		<meta property="og:image:alt" content={imageAlt} />
+		<script type="application/ld+json" set:html={jsonLd} />
+	</head>
+	<body>
+		<a class="skip" href="#main">Skip to content</a>
+		<header>
+			<strong>{service.business}</strong>
+			<a href="#quote">Request a quote</a>
+		</header>
+		<main id="main" tabindex="-1">
+			<div class="hero">
+				<div>
+					<h1>{heading}</h1>
+					<p>{service.description}</p>
+				</div>
+				<img src={image.src} width={image.width} height={image.height} alt={imageAlt} />
+			</div>
+			<slot />
+		</main>
+		<footer id="quote" tabindex="-1">
+			<h2>Request a quote</h2>
+			<a href={`mailto:${email}`}>{email}</a>
+		</footer>
+	</body>
+</html>
+
+<style>
+	body {
+		margin: auto;
+		max-width: 68rem;
+		padding: 0 5%;
+		color: #153f36;
+		background: #faf8ef;
+		font: 1.125rem/1.55 system-ui, sans-serif;
+	}
+	a { color: #145c4d; text-underline-offset: 0.2em; }
+	.skip:not(:focus) { position: absolute; clip-path: inset(50%); }
+	header, footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 1rem;
+		padding: 1.5rem 0;
+	}
+	header { border-bottom: 1px solid; }
+	footer { border-top: 1px solid; margin-top: 3rem; }
+	.hero { display: grid; gap: 2rem; align-items: center; margin: 4rem 0; }
+	.hero > * { min-width: 0; overflow-wrap: anywhere; }
+	@media (min-width: 48rem) { .hero { grid-template-columns: 1fr 1fr; } }
+	h1 { font: 500 clamp(2.5rem, 5vw, 4rem)/1.05 Georgia, serif; margin: 0; }
+	p { margin-bottom: 0; }
+	img { width: 100%; height: auto; }
+</style>
