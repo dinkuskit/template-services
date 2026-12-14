@@ -1,0 +1,25 @@
+---
+import house from "../assets/house.png";
+import Service from "../layouts/Service.astro";
+
+const service = {
+	name: "Home inspections",
+	area: "Portland, OR",
+	business: "Firline Home Inspections",
+	description: "Get a room-by-room inspection and a photo report that separates urgent repairs from routine maintenance before you buy.",
+};
+---
+
+<Service
+	service={service}
+	image={house}
+	imageAlt="A gabled house among fir trees with mountains beyond"
+	email="hello@firline.example"
+>
+	<h2>What we check</h2>
+	<ul>
+		<li><strong>Exterior</strong> — roofing, gutters, siding and drainage.</li>
+		<li><strong>Structure</strong> — visible foundations, framing and attic spaces.</li>
+		<li><strong>Systems</strong> — plumbing, electrical panels, heating and cooling.</li>
+	</ul>
+</Service>
